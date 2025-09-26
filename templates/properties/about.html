@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}О нас - Агентство недвижимости "ДомМечты"{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">О компании</h1>
+        </div>
+    </div>
+    
+    <div class="row mb-5">
+        <div class="col-lg-8">
+            <h2 class="mb-4">ДомМечты - ваш надежный партнер в мире недвижимости</h2>
+            <p class="lead">
+                Мы работаем на рынке недвижимости уже более 10 лет и помогли тысячам клиентов 
+                найти дом их мечты или выгодно продать свою недвижимость.
+            </p>
+            <p>
+                Наше агентство специализируется на продаже и покупке квартир, домов и коммерческой 
+                недвижимости в Москве и Московской области. Мы предлагаем полный спектр услуг: 
+                от консультации до оформления сделки.
+            </p>
+            <p>
+                Наша команда состоит из опытных профессионалов, которые знают рынок недвижимости 
+                изнутри и готовы предоставить вам максимально качественный сервис.
+            </p>
+        </div>
+        <div class="col-lg-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-award fa-3x mb-3"></i>
+                    <h4>10+ лет</h4>
+                    <p class="mb-0">успешной работы на рынке</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stats -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h3 class="text-center mb-5">Наши достижения</h3>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="text-center">
+                <i class="fas fa-home fa-3x text-primary mb-3"></i>
+                <h3 class="fw-bold">{{ properties_count }}+</h3>
+                <p class="text-muted">Объектов в продаже</p>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="text-center">
+                <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                <h3 class="fw-bold">{{ agents_count }}+</h3>
+                <p class="text-muted">Профессиональных агентов</p>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="text-center">
+                <i class="fas fa-handshake fa-3x text-primary mb-3"></i>
+                <h3 class="fw-bold">{{ sold_count }}+</h3>
+                <p class="text-muted">Успешных сделок</p>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="text-center">
+                <i class="fas fa-star fa-3x text-primary mb-3"></i>
+                <h3 class="fw-bold">4.9</h3>
+                <p class="text-muted">Средняя оценка клиентов</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Services -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h3 class="text-center mb-5">Наши услуги</h3>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-search fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Поиск недвижимости</h5>
+                    <p class="card-text text-muted">
+                        Поможем найти идеальную квартиру или дом по вашим критериям и бюджету.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Оценка недвижимости</h5>
+                    <p class="card-text text-muted">
+                        Профессиональная оценка рыночной стоимости вашей недвижимости.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-file-contract fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Оформление сделок</h5>
+                    <p class="card-text text-muted">
+                        Полное юридическое сопровождение сделок купли-продажи недвижимости.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-camera fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Фотосъемка</h5>
+                    <p class="card-text text-muted">
+                        Профессиональная фотосъемка объектов для привлекательной презентации.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Страхование</h5>
+                    <p class="card-text text-muted">
+                        Помощь в оформлении страховки для защиты ваших инвестиций.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-calculator fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Ипотечное кредитование</h5>
+                    <p class="card-text text-muted">
+                        Консультации по ипотечным программам и помощь в оформлении кредита.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Why Choose Us -->
+    <div class="row">
+        <div class="col-12">
+            <h3 class="text-center mb-5">Почему выбирают нас</h3>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="d-flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-check-circle fa-2x text-success"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <h5>Профессионализм</h5>
+                    <p class="text-muted">Наши агенты имеют многолетний опыт и глубокие знания рынка недвижимости.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="d-flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-clock fa-2x text-success"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <h5>Быстрота</h5>
+                    <p class="text-muted">Мы ценим ваше время и работаем максимально оперативно.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="d-flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-lock fa-2x text-success"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <h5>Надежность</h5>
+                    <p class="text-muted">Гарантируем честность и прозрачность во всех сделках.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="d-flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-headset fa-2x text-success"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <h5>Поддержка 24/7</h5>
+                    <p class="text-muted">Наша служба поддержки работает круглосуточно для вашего удобства.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

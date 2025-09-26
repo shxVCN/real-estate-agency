@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Квартиры - Агентство недвижимости "ДомМечты"{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">Каталог недвижимости</h1>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Фильтры</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" id="filter-form">
+                        <!-- Property Type -->
+                        <div class="mb-3">
+                            <label class="form-label">Тип недвижимости</label>
+                            <select name="type" class="form-select">
+                                <option value="">Все типы</option>
+                                {% for type in property_types %}
+                                <option value="{{ type.id }}" {% if current_filters.type == type.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ type.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <!-- Price Range -->
+                        <div class="mb-3">
+                            <label class="form-label">Цена</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <input type="number" name="min_price" class="form-control" placeholder="От" value="{{ current_filters.min_price }}">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" name="max_price" class="form-control" placeholder="До" value="{{ current_filters.max_price }}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Rooms -->
+                        <div class="mb-3">
+                            <label class="form-label">Комнат</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <input type="number" name="min_rooms" class="form-control" placeholder="От" value="{{ current_filters.min_rooms }}">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" name="max_rooms" class="form-control" placeholder="До" value="{{ current_filters.max_rooms }}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- City -->
+                        <div class="mb-3">
+                            <label class="form-label">Город</label>
+                            <input type="text" name="city" class="form-control" placeholder="Москва" value="{{ current_filters.city }}">
+                        </div>
+                        
+                        <!-- Search -->
+                        <div class="mb-3">
+                            <label class="form-label">Поиск</label>
+                            <input type="text" name="search" class="form-control" placeholder="Адрес, район..." value="{{ current_filters.search }}">
+                        </div>
+                        
+                        <!-- Sort -->
+                        <div class="mb-3">
+                            <label class="form-label">Сортировка</label>
+                            <select name="sort" class="form-select">
+                                <option value="-created_at" {% if current_filters.sort == '-created_at' %}selected{% endif %}>По дате (новые)</option>
+                                <option value="created_at" {% if current_filters.sort == 'created_at' %}selected{% endif %}>По дате (старые)</option>
+                                <option value="price" {% if current_filters.sort == 'price' %}selected{% endif %}>По цене (возрастание)</option>
+                                <option value="-price" {% if current_filters.sort == '-price' %}selected{% endif %}>По цене (убывание)</option>
+                                <option value="area" {% if current_filters.sort == 'area' %}selected{% endif %}>По площади (возрастание)</option>
+                                <option value="-area" {% if current_filters.sort == '-area' %}selected{% endif %}>По площади (убывание)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Применить фильтры</button>
+                            <a href="{% url 'property_list' %}" class="btn btn-outline-secondary">Сбросить</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Properties Grid -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <p class="text-muted mb-0">
+                    Найдено объектов: {{ page_obj.paginator.count }}
+                </p>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary active" id="grid-view">
+                        <i class="fas fa-th"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" id="list-view">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+            
+            {% if page_obj %}
+            <div class="row g-4" id="properties-grid">
+                {% for property in page_obj %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card h-100 shadow-sm border-0 property-card">
+                        {% if property.get_main_image %}
+                            <img src="{{ property.get_main_image.image.url }}" class="card-img-top" alt="{{ property.title }}" style="height: 250px; object-fit: cover;">
+                        {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                                <i class="fas fa-home text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-primary">{{ property.property_type.name }}</span>
+                                <span class="text-muted small">{{ property.area }} м²</span>
+                            </div>
+                            
+                            <h5 class="card-title">{{ property.title }}</h5>
+                            <p class="card-text text-muted small">
+                                <i class="fas fa-map-marker-alt me-1"></i>{{ property.address }}
+                            </p>
+                            
+                            <div class="property-details mb-3">
+                                <div class="row text-center">
+                                    <div class="col-4">
+                                        <small class="text-muted">Комнат</small>
+                                        <div class="fw-bold">{{ property.rooms }}</div>
+                                    </div>
+                                    <div class="col-4">
+                                        <small class="text-muted">Этаж</small>
+                                        <div class="fw-bold">{{ property.floor }}/{{ property.total_floors }}</div>
+                                    </div>
+                                    <div class="col-4">
+                                        <small class="text-muted">Просмотров</small>
+                                        <div class="fw-bold">{{ property.views_count }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="h5 text-primary mb-0">{{ property.price|floatformat:0 }} ₽</span>
+                                    <small class="text-muted">{{ property.created_at|date:"d.m.Y" }}</small>
+                                </div>
+                                
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'property_detail' property.pk %}" class="btn btn-primary">
+                                        Подробнее
+                                    </a>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="contactAgent({{ property.pk }})">
+                                        <i class="fas fa-phone me-1"></i>Связаться
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page=1">Первая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">Предыдущая</a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Следующая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}">Последняя</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h4>Объекты не найдены</h4>
+                <p class="text-muted">Попробуйте изменить параметры поиска</p>
+                <a href="{% url 'property_list' %}" class="btn btn-primary">Сбросить фильтры</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function contactAgent(propertyId) {
+    // Здесь можно добавить модальное окно для быстрого контакта
+    window.location.href = '/properties/' + propertyId + '/#contact-form';
+}
+
+// View toggle functionality
+document.getElementById('grid-view').addEventListener('click', function() {
+    document.getElementById('properties-grid').className = 'row g-4';
+    this.classList.add('active');
+    document.getElementById('list-view').classList.remove('active');
+});
+
+document.getElementById('list-view').addEventListener('click', function() {
+    document.getElementById('properties-grid').className = 'row g-2';
+    this.classList.add('active');
+    document.getElementById('grid-view').classList.remove('active');
+});
+</script>
+{% endblock %}
+

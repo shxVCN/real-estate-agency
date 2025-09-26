@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Агенты - Агентство недвижимости "ДомМечты"{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">Наши агенты</h1>
+            <p class="lead text-muted mb-5">
+                Профессиональные специалисты с многолетним опытом работы в сфере недвижимости
+            </p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        {% for agent in agents %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center">
+                    {% if agent.photo %}
+                        <img src="{{ agent.photo.url }}" class="rounded-circle mb-3" width="120" height="120" alt="{{ agent.user.get_full_name }}">
+                    {% else %}
+                        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 120px; height: 120px;">
+                            <i class="fas fa-user fa-3x"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <h5 class="card-title">{{ agent.user.get_full_name }}</h5>
+                    <p class="text-muted mb-2">{{ agent.phone }}</p>
+                    <p class="text-primary mb-3">Опыт: {{ agent.experience_years }} лет</p>
+                    
+                    {% if agent.bio %}
+                    <p class="card-text text-muted">{{ agent.bio|truncatewords:20 }}</p>
+                    {% endif %}
+                    
+                    <div class="mt-auto">
+                        <a href="{% url 'agent_detail' agent.pk %}" class="btn btn-primary">
+                            Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+            <h4>Агенты не найдены</h4>
+            <p class="text-muted">В данный момент нет активных агентов</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

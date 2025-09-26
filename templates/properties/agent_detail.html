@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ agent.user.get_full_name }} - Агентство недвижимости "ДомМечты"{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'agents_list' %}">Агенты</a></li>
+            <li class="breadcrumb-item active">{{ agent.user.get_full_name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    {% if agent.photo %}
+                        <img src="{{ agent.photo.url }}" class="rounded-circle mb-3" width="150" height="150" alt="{{ agent.user.get_full_name }}">
+                    {% else %}
+                        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 150px; height: 150px;">
+                            <i class="fas fa-user fa-4x"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <h4 class="card-title">{{ agent.user.get_full_name }}</h4>
+                    <p class="text-muted mb-2">{{ agent.phone }}</p>
+                    <p class="text-primary mb-3">Опыт работы: {{ agent.experience_years }} лет</p>
+                    
+                    <div class="d-grid">
+                        <a href="tel:{{ agent.phone }}" class="btn btn-primary">
+                            <i class="fas fa-phone me-2"></i>Позвонить
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="mb-0">О агенте</h3>
+                </div>
+                <div class="card-body">
+                    {% if agent.bio %}
+                        <p>{{ agent.bio|linebreaks }}</p>
+                    {% else %}
+                        <p class="text-muted">Информация о агенте будет добавлена позже.</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if agent_properties %}
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">Объекты агента</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for property in agent_properties %}
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <a href="{% url 'property_detail' property.pk %}" class="text-decoration-none">{{ property.title }}</a>
+                                    </h6>
+                                    <p class="text-muted small mb-2">{{ property.address }}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-primary fw-bold">{{ property.price|floatformat:0 }} ₽</span>
+                                        <span class="text-muted small">{{ property.area }} м²</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

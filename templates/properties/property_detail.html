@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ property.title }} - Агентство недвижимости "ДомМечты"{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'property_list' %}">Квартиры</a></li>
+            <li class="breadcrumb-item active">{{ property.title }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <!-- Property Images -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-body p-0">
+                    {% if property.images.all %}
+                        <div id="propertyCarousel" class="carousel slide" data-bs-ride="carousel">
+                            <div class="carousel-inner">
+                                {% for image in property.images.all %}
+                                <div class="carousel-item {% if image.is_main %}active{% endif %}">
+                                    <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ image.caption }}" style="height: 500px; object-fit: cover;">
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if property.images.count > 1 %}
+                            <button class="carousel-control-prev" type="button" data-bs-target="#propertyCarousel" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon"></span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#propertyCarousel" data-bs-slide="next">
+                                <span class="carousel-control-next-icon"></span>
+                            </button>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 500px;">
+                            <i class="fas fa-home text-muted" style="font-size: 5rem;"></i>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Property Details -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="mb-0">Описание</h3>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ property.description|linebreaks }}</p>
+                    
+                    {% if property.features %}
+                    <h5>Особенности:</h5>
+                    <p class="text-muted">{{ property.features|linebreaks }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Property Characteristics -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="mb-0">Характеристики</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Тип недвижимости:</strong></td>
+                                    <td>{{ property.property_type.name }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Площадь:</strong></td>
+                                    <td>{{ property.area }} м²</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Комнат:</strong></td>
+                                    <td>{{ property.rooms }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Этаж:</strong></td>
+                                    <td>{{ property.floor }} из {{ property.total_floors }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                {% if property.year_built %}
+                                <tr>
+                                    <td><strong>Год постройки:</strong></td>
+                                    <td>{{ property.year_built }}</td>
+                                </tr>
+                                {% endif %}
+                                {% if property.condition %}
+                                <tr>
+                                    <td><strong>Состояние:</strong></td>
+                                    <td>{{ property.condition }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td><strong>Просмотров:</strong></td>
+                                    <td>{{ property.views_count }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Дата добавления:</strong></td>
+                                    <td>{{ property.created_at|date:"d.m.Y" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reviews -->
+            {% if reviews %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="mb-0">Отзывы</h3>
+                </div>
+                <div class="card-body">
+                    {% for review in reviews %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="mb-0">{{ review.name }}</h6>
+                            <small class="text-muted">{{ review.created_at|date:"d.m.Y" }}</small>
+                        </div>
+                        <div class="mb-2">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= review.rating %}
+                                    <i class="fas fa-star text-warning"></i>
+                                {% else %}
+                                    <i class="far fa-star text-muted"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <p class="text-muted mb-0">{{ review.comment }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Price Card -->
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <h2 class="text-primary mb-3">{{ property.price|floatformat:0 }} ₽</h2>
+                    <p class="text-muted mb-4">{% widthratio property.price 1 property.area %} ₽/м²</p>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#contactModal">
+                            <i class="fas fa-phone me-2"></i>Связаться с агентом
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="addToFavorites({{ property.pk }})">
+                            <i class="far fa-heart me-2"></i>В избранное
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Agent Info -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Агент</h5>
+                </div>
+                <div class="card-body text-center">
+                    {% if property.agent.photo %}
+                        <img src="{{ property.agent.photo.url }}" class="rounded-circle mb-3" width="80" height="80" alt="{{ property.agent.user.get_full_name }}">
+                    {% else %}
+                        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="fas fa-user fa-2x"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <h6 class="mb-1">{{ property.agent.user.get_full_name }}</h6>
+                    <p class="text-muted small mb-2">{{ property.agent.phone }}</p>
+                    <p class="text-muted small mb-3">Опыт: {{ property.agent.experience_years }} лет</p>
+                    
+                    {% if property.agent.bio %}
+                    <p class="small text-muted">{{ property.agent.bio|truncatewords:20 }}</p>
+                    {% endif %}
+                    
+                    <a href="{% url 'agent_detail' property.agent.pk %}" class="btn btn-outline-primary btn-sm">
+                        Профиль агента
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Location -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Расположение</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                        {{ property.address }}
+                    </p>
+                    <p class="text-muted small mb-0">
+                        {{ property.city }}{% if property.district %}, {{ property.district }}{% endif %}
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Similar Properties -->
+            {% if similar_properties %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Похожие объекты</h5>
+                </div>
+                <div class="card-body">
+                    {% for similar in similar_properties %}
+                    <div class="d-flex mb-3">
+                        {% if similar.get_main_image %}
+                            <img src="{{ similar.get_main_image.image.url }}" class="rounded me-3" width="60" height="60" style="object-fit: cover;" alt="{{ similar.title }}">
+                        {% else %}
+                            <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="fas fa-home text-muted"></i>
+                            </div>
+                        {% endif %}
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">
+                                <a href="{% url 'property_detail' similar.pk %}" class="text-decoration-none">{{ similar.title }}</a>
+                            </h6>
+                            <p class="text-muted small mb-1">{{ similar.area }} м², {{ similar.rooms }} комн.</p>
+                            <p class="text-primary small mb-0">{{ similar.price|floatformat:0 }} ₽</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Contact Modal -->
+<div class="modal fade" id="contactModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Связаться с агентом</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" id="contact-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="contact_form" value="1">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Ваше имя *</label>
+                        {{ contact_form.name }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Телефон *</label>
+                        {{ contact_form.phone }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        {{ contact_form.email }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Тип запроса</label>
+                        {{ contact_form.request_type }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Сообщение *</label>
+                        {{ contact_form.message }}
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Отправить заявку</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Оставить отзыв</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" id="review-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="review_form" value="1">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Ваше имя *</label>
+                        {{ review_form.name }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Оценка *</label>
+                        {{ review_form.rating }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Комментарий *</label>
+                        {{ review_form.comment }}
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Отправить отзыв</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToFavorites(propertyId) {
+    // Здесь можно добавить функционал избранного
+    alert('Функция "В избранное" будет добавлена в следующих версиях');
+}
+
+// Auto-open contact modal if there's a hash in URL
+if (window.location.hash === '#contact-form') {
+    document.addEventListener('DOMContentLoaded', function() {
+        var contactModal = new bootstrap.Modal(document.getElementById('contactModal'));
+        contactModal.show();
+    });
+}
+</script>
+{% endblock %}
+
